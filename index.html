@@ -100,7 +100,7 @@ let paura=null,scelte=[],cur=null,db=null,uid=null,saving=false,dirty=false,save
 $('scale').innerHTML=Array.from({length:11},(_,i)=>`<button aria-pressed="false" data-v="${i}">${i}</button>`).join('');
 $('scale').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;paura=+b.dataset.v;for(const x of $('scale').children)x.setAttribute('aria-pressed',x===b);$('go').disabled=false});
 
-function show(id){for(const s of ['intro','cmp','end','res'])$(s).classList.toggle('hide',s!==id);window.scrollTo(0,0)}
+function show(id){for(const s of ['intro','cmp','end'])$(s).classList.toggle('hide',s!==id);window.scrollTo(0,0)}
 
 function counts(){const c={};for(const [k] of ITEMS)c[k]=0;for(const [a,b] of scelte){c[a]++;c[b]++}return c}
 function nextPair(){
