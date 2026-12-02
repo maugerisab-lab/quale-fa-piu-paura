@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quale fa più paura?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tenera, calma, rispettosa: chi risponde può avere paura davvero.
+   IDEA: il taccuino di lavoro di un libro da colorare: due tavole affiancate sul tavolo.
+   PICTURE: le due illustrazioni stesse, grandi, sono il contenuto.
+   COLOUR and TYPE: carta bianca, inchiostro verde bosco, campo salvia, accento corallo; Literata + Nunito Sans.
+   LAYOUT: colonna calma; nel confronto due carte affiancate, impilate sotto 600px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121814);--ink:light-dark(#1d2a22,#e6eee8);--mute:light-dark(#5b6b61,#9fb0a5);--sage:light-dark(#e3ede6,#1d2a22);--line:light-dark(#cfdcd3,#2f3d34);--acc:light-dark(#d95c43,#f08a70);--card:light-dark(#fff,#18201b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Literata,Georgia,serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3.2vw,32px)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.top{background:var(--sage)}
+.lead{max-width:62ch;color:var(--ink)}
+.note{font-size:15px;color:var(--mute);max-width:62ch}
+.warn{border-left:4px solid var(--acc);padding:10px 14px;background:var(--card);border-radius:0 10px 10px 0;max-width:62ch;margin:18px 0}
+button{font:inherit;font-weight:800;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:8px 18px;cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+button:focus-visible,.pick:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+.scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px;max-width:620px;margin:10px 0 4px}
+.scale button{padding:0;border-width:1.5px;font-size:16px}
+.scale button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.ends{display:flex;justify-content:space-between;max-width:620px;font-size:14px;color:var(--mute)}
+.q{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:14px}
+.q h2{margin:0}
+.prog{font-size:15px;color:var(--mute)}
+.bar{height:6px;background:var(--sage);border-radius:3px;overflow:hidden;margin:4px 0 18px}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,2vw,24px)}
+.pick{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;transition:transform .15s,border-color .15s}
+.pick:hover{border-color:var(--acc)}.pick:active{transform:scale(.98)}
+.pick .im{aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:10px;overflow:hidden}
+.pick img{max-width:100%;max-height:100%;object-fit:contain}
+.pick span{font-size:14px;color:var(--mute);text-align:center}
+.pick kbd{font:inherit;font-weight:800;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.hide{display:none!important}
+textarea{width:100%;min-height:110px;font:15px/1.4 ui-monospace,monospace;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink)}
+.rank{list-style:none;padding:0;margin:16px 0;display:grid;gap:6px}
+.rank li{display:grid;grid-template-columns:2.4em 56px minmax(0,1fr) 7em;gap:12px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)}
+.rank img{width:56px;height:56px;object-fit:cover;border-radius:6px;background:#fff}
+.rank .n{font-weight:800;text-align:right}
+.rank .m{height:8px;background:var(--sage);border-radius:4px;overflow:hidden}.rank .m i{display:block;height:100%;background:var(--acc)}
+.rank small{color:var(--mute);display:block;font-size:13px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){.pair{grid-template-columns:minmax(0,1fr)}.pick .im{aspect-ratio:4/3}.scale{grid-template-columns:repeat(6,minmax(0,1fr))}.rank li{grid-template-columns:2em 48px minmax(0,1fr)}.rank .m{display:none}}
+@media(prefers-reduced-motion:reduce){.pick,.bar i{transition:none}}
+</style><script src="config.js"></script></head><body>
+
+<section class="band top" id="intro"><div class="wrap">
+<h1>Quale immagine ti fa più paura?</h1>
+<p class="lead">Questa piccola raccolta di dati aiuta a costruire un libro da colorare sull'aracnofobia, pensato per avvicinarsi ai ragni un passo alla volta. Ti mostreremo due illustrazioni per volta: tu scegli quale ti suscita più paura. Le tue risposte servono a ordinare le tavole dalla più tranquilla alla più impegnativa.</p>
+<div class="warn"><strong>Prima di iniziare.</strong> Alcune illustrazioni mostrano ragni disegnati in modo realistico, anche da vicino. Puoi saltare qualsiasi coppia e fermarti quando vuoi: anche pochi confronti sono utili. Questo strumento non è un test né una valutazione clinica.</div>
+<h2 style="font-size:22px;margin-top:22px">Quanto temi i ragni, da 0 a 10?</h2>
+<div class="scale" id="scale" role="group" aria-label="Paura dei ragni da 0 a 10"></div>
+<div class="ends"><span>0 · per niente</span><span>10 · moltissimo</span></div>
+<p class="note" id="back"></p>
+<div class="row"><button class="pri" id="go" disabled>Inizia i confronti</button><span class="note" id="st"></span></div>
+</div></section>
+
+<section class="band hide" id="cmp"><div class="wrap">
+<div class="q"><h2>Quale ti fa più paura?</h2><span class="prog" id="prog"></span></div>
+<div class="bar"><i id="bar"></i></div>
+<p class="note hide" id="gnote">Le immagini ti verranno proposte in ordine graduale: si parte dalle più tranquille e si procede piano piano. Puoi fermarti in qualsiasi momento.</p>
+<div class="pair">
+<button class="pick" id="pa"><div class="im"><img id="ia" alt=""></div><span><kbd>←</kbd> questa</span></button>
+<button class="pick" id="pb"><div class="im"><img id="ib" alt=""></div><span>questa <kbd>→</kbd></span></button>
+</div>
+<div class="row"><button id="tie">Più o meno uguali <kbd>↓</kbd></button><button id="skip">Salta questa coppia</button><button id="stop">Ho finito</button><span class="note" id="sv"></span></div>
+</div></section>
+
+<section class="band hide" id="end"><div class="wrap">
+<h1>Grazie davvero.</h1>
+<p class="lead" id="endtxt"></p>
+<div id="codebox" class="hide" hidden><p class="note">Non è stato possibile salvare le risposte automaticamente. Copia questo codice e invialo a chi ti ha condiviso il link:</p><textarea id="code" readonly></textarea><div class="row"><button id="copy">Copia il codice</button><span class="note" id="cst"></span></div></div>
+<div class="row"><button id="more">Fai altri confronti</button></div>
+<p class="note">Se guardare queste immagini ti ha lasciato a disagio, fai una pausa e concediti qualcosa di piacevole. Non è necessario che la paura diminuisca: osservarla è già un passo.</p>
+</div></section>
+
+
+<script>
+{
+const ITEMS=[["t01", "Angolo Finestra con Tazza e Piante"], ["t02", "Angolo Lettura con Pesce Rosso"], ["t03", "Balcone fiorito con cane e tisana"], ["t04", "Bivacco sereno al lago di montagna"], ["t05", "Cantina in pietra colma di ragnatele"], ["t06", "Cupola di vetro con arabeschi botanici"], ["t07", "Dama del Web d’Eleganza Fiorita"], ["t08", "Dito e ragno sul legno fiorito"], ["t09", "Dolce curiosità in caffetteria"], ["t10", "Donna osserva un ragno in giardino"], ["t11", "Finestra sul paesaggio con ragno realistico"], ["t12", "Gatto addormentato nel giardino fiorito"], ["t13", "Gatto nel Giardino Incantato"], ["t14", "Giardino da colorare con ragno sulla foglia"], ["t15", "Giardino incantato con fontana classica"], ["t16", "Il mio percorso tra natura e coraggio"], ["t17", "Illustrazione Monocromatica: Piede, Ragno e Pianta"], ["t18", "Illustrazione da colorare: viaggio nella natura"], ["t19", "Illustrazione ragno capovolta con presa incredibile"], ["t20", "Infografica in otto fasi della ragnatela"], ["t21", "Mandala del ragno floreale in bianco e nero"], ["t22", "Mandala di ragnatela gioiello ornata"], ["t23", "Natura morta con libro e ragno"], ["t24", "Natura morta con libro, tè e ragno"], ["t25", "Natura morta con ragno sulla tavolozza"], ["t26", "Natura morta in cucina in bianco e nero"], ["t27", "Natura morta nell’atelier con ragni"], ["t28", "Nido di ragni sulla foglia"], ["t29", "Otto occhi sul mondo"], ["t30", "RAGNO floreale in stile Día de los Muertos"], ["t31", "RAGNO floreale in stile folk messicano"], ["t32", "RAGNO in ragnatele decorative"], ["t33", "Ragnatela a metà con foglie"], ["t34", "Ragnatela di rugiada nel bosco"], ["t35", "Ragnatela di rugiada tra le foglie"], ["t36", "Ragnatela ornamentale con gocce di rugiada"], ["t37", "Ragnatele tra foglie e rugiada"], ["t38", "Ragnatele tra i rami autunnali"], ["t39", "Ragnetto kawaii sulla foglia rugiadosa"], ["t40", "Ragni sospesi nel prato rugiadoso"], ["t41", "Ragni sulla Mura di Pietra"], ["t42", "Ragni tra rocce e foglie"], ["t43", "Ragno Lupo con Cuccioli tra Rocce e Foglie"], ["t44", "Ragno curioso e sguardo gentile"], ["t45", "Ragno e ragnatela tra gocce di rugiada"], ["t46", "Ragno granchio sulla margherita"], ["t47", "Ragno lupo tra rocce e muschio"], ["t48", "Ragno nel vecchio scarponcino da trekking"], ["t49", "Ragno nella vasca da bagno vintage"], ["t50", "Ragno pavone sul dito"], ["t51", "Ragno saltatore sui tasti del pianoforte"], ["t52", "Ragno sospeso alla finestra antica"], ["t53", "Ragno sospeso sopra il letto"], ["t54", "Ragno sul cuscino in camera da letto"], ["t55", "Ragno sul libro e tè fumante"], ["t56", "Ragno sul tronco tra querce e colline"], ["t57", "Ragno sulla mano in fiore"], ["t58", "Ragno tessitore tra foglie e ragnatela"], ["t59", "Ritratto con collana gioiello a ragnatela"], ["t60", "Rosone gotico con mandala floreale"], ["t61", "Salotto accogliente con quadri botanici"], ["t62", "Salvataggio delicato del ragno alla finestra"], ["t63", "Scena da giardino con annaffiatoio e farfalla"], ["t64", "Serra fotografica con cactus e ragno"], ["t65", "Soffitta Polverosa tra Travi e Ricordi"], ["t66", "Spilla Ragno Gioiello in Filigrana"], ["t67", "Studio naturalistico: donna e ragno"], ["t68", "Studio naturalistico: ragno sotto la lente"], ["t69", "Tarantola nella tana del bosco"], ["t70", "Tarantola pelosa sul palmo della mano"], ["t71", "Terrazza Fiorita con Cane e Ragnetto"], ["t72", "Tramonto in riva al mare"], ["t73", "Un mondo da sentire: zampa di ragno sulla foglia"], ["t74", "Valigia aperta per il viaggio"], ["t75", "Vanità da bagno con specchio e ragnetto"]];
+const T=Object.fromEntries(ITEMS);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GOAL=30;
+const DEF=["t72", "t04", "t01", "t61", "t06", "t60", "t15", "t18", "t09", "t16", "t39", "t33", "t22", "t36", "t35", "t37", "t20", "t32", "t31", "t30", "t59", "t07", "t66", "t21", "t02", "t71", "t03", "t75", "t12", "t13", "t14", "t63", "t26", "t23", "t11", "t56", "t40", "t46", "t73", "t19", "t25", "t51", "t50", "t29", "t58", "t45", "t34", "t38", "t65", "t05", "t41", "t64", "t24", "t55", "t74", "t52", "t62", "t68", "t10", "t08", "t48", "t27", "t47", "t43", "t42", "t28", "t49", "t17", "t53", "t67", "t57", "t44", "t54", "t69", "t70"];
+let ORD=DEF.slice(),gstep=0;
+const guided=()=>paura!=null&&paura>=8;
+let paura=null,scelte=[],cur=null,db=null,uid=null,saving=false,dirty=false,saveFail=false,startN=0;
+
+$('scale').innerHTML=Array.from({length:11},(_,i)=>`<button aria-pressed="false" data-v="${i}">${i}</button>`).join('');
+$('scale').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;paura=+b.dataset.v;for(const x of $('scale').children)x.setAttribute('aria-pressed',x===b);$('go').disabled=false});
+
+function show(id){for(const s of ['intro','cmp','end','res'])$(s).classList.toggle('hide',s!==id);window.scrollTo(0,0)}
+
+function counts(){const c={};for(const [k] of ITEMS)c[k]=0;for(const [a,b] of scelte){c[a]++;c[b]++}return c}
+function nextPair(){
+  if(guided()&&gstep*2+1<ORD.length){const i=gstep*2,j=Math.min(ORD.length-1,i+1+(Math.random()<.5?0:1));gstep++;const a=ORD[i],b=ORD[j];cur=Math.random()<.5?[a,b]:[b,a];paint();return}
+  const c=counts(),seen=new Set(scelte.map(([a,b])=>[a,b].sort().join()));
+  const ids=ITEMS.map(x=>x[0]);const mn=Math.min(...ids.map(k=>c[k]));
+  const low=ids.filter(k=>c[k]===mn);const a=low[Math.random()*low.length|0];
+  let pool=ids.filter(k=>k!==a&&c[k]<=mn+1&&!seen.has([a,k].sort().join()));
+  if(!pool.length)pool=ids.filter(k=>k!==a&&!seen.has([a,k].sort().join()));
+  if(!pool.length)pool=ids.filter(k=>k!==a);
+  const b=pool[Math.random()*pool.length|0];
+  cur=Math.random()<.5?[a,b]:[b,a];
+  paint();
+}
+function paint(){
+  $('ia').src='img/'+cur[0]+'.jpg';$('ib').src='img/'+cur[1]+'.jpg';
+  $('ia').alt=T[cur[0]];$('ib').alt=T[cur[1]];
+  const n=scelte.length-startN;
+  $('prog').textContent=n<GOAL?`${n} di ${GOAL} confronti suggeriti`:`${n} confronti: puoi fermarti quando vuoi`;
+  $('bar').style.width=Math.min(100,n/GOAL*100)+'%';
+}
+function choose(r){if(!cur)return;scelte.push([cur[0],cur[1],r]);save();nextPair()}
+$('pa').addEventListener('click',()=>choose(1));
+$('pb').addEventListener('click',()=>choose(2));
+$('tie').addEventListener('click',()=>choose(0));
+$('skip').addEventListener('click',nextPair);
+$('stop').addEventListener('click',finish);
+document.addEventListener('keydown',e=>{if($('cmp').classList.contains('hide'))return;if(e.key==='ArrowLeft')choose(1);else if(e.key==='ArrowRight')choose(2);else if(e.key==='ArrowDown'){e.preventDefault();choose(0)}});
+$('go').addEventListener('click',()=>{startN=scelte.length;if(guided())gstep=Math.max(gstep,scelte.length);$('gnote').classList.toggle('hide',!guided());save();show('cmp');nextPair()});
+$('more').addEventListener('click',()=>{startN=scelte.length;show('cmp');nextPair()});
+
+function code(){return 'v1:'+paura+':'+scelte.map(([a,b,r])=>a.slice(1)+'-'+b.slice(1)+'-'+r).join(',')}
+function save(){try{localStorage.setItem('qfpp_state',JSON.stringify({paura,scelte}))}catch(e){}if(scelte.length&&scelte.length%10===0)invia(false)}
+function finish(){
+  const n=scelte.length;
+  $('endtxt').textContent=n?`Hai completato ${n} confronti. Ogni risposta aiuta a costruire un percorso più rispettoso dei tempi di chi ha paura.`:'Nessun problema: anche fermarsi è una scelta che merita rispetto.';
+  invia(false);
+  show('end');
+}
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('code').value);$('cst').textContent='Copiato'}catch(e){$('code').select();$('cst').textContent='Seleziona e copia a mano'}});
+
+
+/* ---- invio al Modulo Google ---- */
+const CFG=window.CFG||{};
+const SID=(()=>{try{let s=localStorage.getItem('qfpp_sid');if(!s){s=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('qfpp_sid',s)}return s}catch(e){return Math.random().toString(36).slice(2)}})();
+let inviati=-1;
+function payload(){const f=new FormData();f.append(CFG.paura,String(paura));f.append(CFG.scelte,scelte.map(([a,b,r])=>a+'-'+b+'-'+r).join(','));f.append(CFG.sessione,SID);return f}
+function invia(beacon){
+  if(!CFG.url||!scelte.length||scelte.length===inviati)return;
+  const f=payload();inviati=scelte.length;
+  try{if(beacon&&navigator.sendBeacon){navigator.sendBeacon(CFG.url,f);return}}catch(e){}
+  fetch(CFG.url,{method:'POST',mode:'no-cors',body:f}).catch(()=>{inviati=-1});
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')invia(true)});
+window.addEventListener('pagehide',()=>invia(true));
+try{const o=JSON.parse(localStorage.getItem('qfpp_state')||'null');if(o){scelte=o.scelte||[];if(o.paura!=null){paura=+o.paura;for(const b of $('scale').children)b.setAttribute('aria-pressed',+b.dataset.v===paura);$('go').disabled=false}if(scelte.length)$('back').textContent=`Hai già fatto ${scelte.length} confronti. Puoi continuare da dove eri rimasto/a.`}}catch(e){}
+if(Array.isArray(window.ORDINE)&&window.ORDINE.length===DEF.length&&window.ORDINE.every(k=>T[k]))ORD=window.ORDINE.slice();
+}
+</script></body></html>
